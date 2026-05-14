@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "UserProgress": {
+      "title": "User Progress",
+      "description": "Global progress of the user across modules and quizzes",
+      "type": "object",
+      "properties": {
+        "completedUA": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "completedQuizzes": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "theoryProgress": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "ExerciseState": {
+      "title": "Exercise State",
+      "description": "State of a specific accounting exercise",
+      "type": "object",
+      "properties": {
+        "exerciseId": { "type": "string" },
+        "entries": { "type": "array" },
+        "status": { "type": "string", "enum": ["pending", "completed"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "CustomAccount": {
+      "title": "Custom Account",
+      "description": "User-defined accounting account",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}/meta/progress": {
+      "schema": "UserProgress",
+      "description": "Global progress for module completion and quizzes"
+    },
+    "/users/{userId}/exercises/{exerciseId}": {
+      "schema": "ExerciseState",
+      "description": "Individual exercise state for specific accounting tasks"
+    },
+    "/users/{userId}/customAccounts/{accountId}": {
+      "schema": "CustomAccount",
+      "description": "User-defined PGC accounts that persist across sessions"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation helpers
+    function isValidUserProgress(data) {
+      return data.keys().hasAll(['updatedAt']) &&
+             (data.get('completedUA', []) is list) &&
+             (data.get('completedQuizzes', []) is list);
+    }
+
+    function isValidExerciseState(data) {
+      return data.keys().hasAll(['exerciseId', 'updatedAt']) &&
+             data.exerciseId is string;
+    }
+
+    function isValidCustomAccount(data) {
+      return data.keys().hasAll(['code', 'name', 'type', 'updatedAt']) &&
+             data.code is string && data.name is string && data.type is string;
+    }
+
+    // User data paths
+    match /users/{userId} {
+      match /meta/progress {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId) && isValidUserProgress(incoming());
+      }
+
+      match /exercises/{exerciseId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId) && isValidId(exerciseId) && isValidExerciseState(incoming());
+      }
+
+      match /customAccounts/{accountId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId) && isValidId(accountId) && isValidCustomAccount(incoming());
+      }
+    }
+  }
+}
